@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TaskStatus(str, Enum):
@@ -18,6 +18,8 @@ class TaskPriority(str, Enum):
 
 
 class Task(BaseModel):
+    model_config = ConfigDict(validate_assignment=True)
+
     id: int
     title: str
     description: str
@@ -28,6 +30,12 @@ class Task(BaseModel):
 
 
 class TaskCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=80)
+    description: str = Field(default="", max_length=200)
+    priority: TaskPriority = TaskPriority.medium
+
+
+class TaskUpdate(BaseModel):
     title: str = Field(min_length=3, max_length=80)
     description: str = Field(default="", max_length=200)
     priority: TaskPriority = TaskPriority.medium

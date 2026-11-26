@@ -40,7 +40,7 @@ def read_task(task_id: int) -> Task:
 
 @app.post("/tasks", response_model=Task, status_code=201)
 def add_task(payload: TaskCreate) -> Task:
-    return create_task(payload.model_dump())
+    return create_task(payload)
 
 
 @app.post("/tasks/{task_id}/complete", response_model=Task)
