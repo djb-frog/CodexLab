@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>Taskflow · Your workspace</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20272c;
+      --muted: #7b858b;
+      --line: #e8ebed;
+      --paper: #fff;
+      --canvas: #f5f6f8;
+      --green: #236f5c;
+      --green-dark: #174f42;
+      --mint: #e4f1ec;
+      --coral: #ef8069;
+      --shadow: 0 18px 50px rgb(31 47 42 / 7%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(28px, calc((100vw - 1160px) / 2));
+      background: rgb(255 255 255 / 84%);
+      border-bottom: 1px solid #eceeef;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 760; letter-spacing: -.035em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px;
+      color: white; background: var(--green); box-shadow: 0 5px 12px rgb(35 111 92 / 22%);
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .top-note { color: var(--muted); font-size: 13px; }
+    main { width: min(100% - 40px, 1080px); margin: 42px auto 80px; }
+    .welcome {
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+      min-height: 220px; padding: 38px 44px; border-radius: 24px; color: white;
+      background: linear-gradient(115deg, #1e5f50 0%, #28745f 58%, #347b66 100%);
+      box-shadow: 0 20px 45px rgb(24 81 66 / 18%);
+    }
+    .welcome::before, .welcome::after { content: ""; position: absolute; border: 1px solid rgb(255 255 255 / 12%); border-radius: 50%; pointer-events: none; }
+    .welcome::before { width: 360px; height: 360px; right: 12%; top: -230px; }
+    .welcome::after { width: 450px; height: 450px; right: -5%; top: -260px; }
+    .welcome-copy, .welcome-action { position: relative; z-index: 1; }
+    .eyebrow { margin: 0 0 13px; color: #b6d7cd; font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 590px; margin: 0; font-size: clamp(30px, 5vw, 45px); line-height: 1.08; letter-spacing: -.055em; }
+    .welcome p:last-child { margin: 14px 0 0; color: #d5e8e2; font-size: 14px; }
+    .primary-button {
+      min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 0 18px; border: 0; border-radius: 12px; color: var(--green-dark); background: #fff;
+      font-size: 13px; font-weight: 750; box-shadow: 0 6px 16px rgb(12 44 35 / 12%); transition: transform .16s, box-shadow .16s;
+    }
+    .primary-button:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgb(12 44 35 / 18%); }
+    .plus { font-size: 20px; line-height: 0; font-weight: 400; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0 34px; }
+    .stat { min-height: 94px; display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
+    .stat-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: var(--green); background: var(--mint); font-size: 18px; }
+    .stat:nth-child(2) .stat-icon { color: #b76f24; background: #fff1df; }
+    .stat:nth-child(3) .stat-icon { color: #7060ae; background: #eeeaff; }
+    .stat-value { display: block; font-size: 22px; font-weight: 760; line-height: 1; letter-spacing: -.04em; }
+    .stat-label { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+    h2 { margin: 0; font-size: 22px; letter-spacing: -.045em; }
+    .section-subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .task-count { color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+    .search-wrap { position: relative; flex: 1; max-width: 470px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; width: 17px; height: 17px; color: #899297; transform: translateY(-50%); pointer-events: none; }
+    .search-input { width: 100%; height: 45px; padding: 0 14px 0 42px; border: 1px solid var(--line); border-radius: 12px; outline: none; color: var(--ink); background: white; font-size: 13px; transition: border .16s, box-shadow .16s; }
+    .search-input:focus { border-color: #8bb9ab; box-shadow: 0 0 0 3px rgb(35 111 92 / 10%); }
+    .filters { display: flex; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .filter-button { min-width: 67px; padding: 8px 12px; border: 0; border-radius: 9px; color: #737e83; background: transparent; font-size: 12px; font-weight: 650; }
+    .filter-button[aria-pressed="true"] { color: var(--green-dark); background: var(--mint); }
+    .task-list { display: grid; gap: 10px; }
+    .task-card { display: flex; align-items: flex-start; gap: 15px; padding: 19px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); transition: border .16s, transform .16s, box-shadow .16s; }
+    .task-card:hover { transform: translateY(-1px); border-color: #d7e2dd; box-shadow: 0 8px 22px rgb(32 50 44 / 5%); }
+    .task-card.is-done .task-title { color: #8c9699; text-decoration: line-through; text-decoration-color: #b6c1bd; }
+    .check-button { flex: 0 0 auto; width: 23px; height: 23px; display: grid; place-items: center; margin-top: 1px; border: 1.5px solid #c7d0cc; border-radius: 8px; color: white; background: white; transition: background .15s, border .15s; }
+    .check-button:not(:disabled):hover { border-color: var(--green); background: var(--mint); }
+    .check-button:disabled { border-color: var(--green); background: var(--green); cursor: default; }
+    .check-button svg { width: 14px; height: 14px; }
+    .task-main { flex: 1; min-width: 0; }
+    .task-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .task-title { margin: 0; font-size: 14px; font-weight: 720; letter-spacing: -.015em; }
+    .priority { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 750; text-transform: capitalize; }
+    .priority-high { color: #b3503e; background: #fff0ec; }
+    .priority-medium { color: #a16b20; background: #fff5df; }
+    .priority-low { color: #62737b; background: #edf1f2; }
+    .task-description { margin: 7px 0 0; color: #727d82; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .task-meta { display: flex; align-items: center; gap: 8px; margin-top: 11px; color: #9aa2a5; font-size: 10px; }
+    .task-actions { display: flex; gap: 6px; margin-left: 8px; }
+    .icon-button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 10px; color: #7f898e; background: transparent; }
+    .icon-button:hover { color: var(--green-dark); border-color: var(--line); background: #fafcfb; }
+    .icon-button svg { width: 16px; height: 16px; }
+    .empty-state { padding: 54px 20px; border: 1px dashed #d9dfdf; border-radius: 17px; text-align: center; background: rgb(255 255 255 / 55%); }
+    .empty-art { width: 52px; height: 52px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: 17px; color: var(--green); background: var(--mint); font-size: 22px; }
+    .empty-state h3 { margin: 0; font-size: 15px; }
+    .empty-state p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .notice { display: none; margin-bottom: 14px; padding: 12px 14px; border: 1px solid #f0c7bd; border-radius: 11px; color: #9a4537; background: #fff4f0; font-size: 12px; }
+    .notice.show { display: block; }
+    dialog { width: min(100% - 30px, 480px); padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 28px 90px rgb(20 36 31 / 25%); }
+    dialog::backdrop { background: rgb(20 32 29 / 45%); backdrop-filter: blur(3px); }
+    .dialog-content { padding: 26px; }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+    .dialog-head h2 { font-size: 20px; }
+    .dialog-head p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { width: 32px; height: 32px; border: 0; border-radius: 9px; color: #748087; background: #f2f4f4; font-size: 20px; line-height: 1; }
+    .field { display: grid; gap: 7px; margin-bottom: 16px; }
+    .field label { color: #485258; font-size: 12px; font-weight: 700; }
+    .field input, .field textarea, .field select { width: 100%; border: 1px solid #dfe4e5; border-radius: 10px; outline: none; color: var(--ink); background: white; font-size: 13px; }
+    .field input, .field select { height: 42px; padding: 0 12px; }
+    .field textarea { min-height: 88px; padding: 11px 12px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #8bb9ab; box-shadow: 0 0 0 3px rgb(35 111 92 / 9%); }
+    .form-error { min-height: 16px; margin: -3px 0 8px; color: #b3503e; font-size: 11px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    .secondary-button, .save-button { min-height: 40px; padding: 0 15px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+    .secondary-button { border: 1px solid var(--line); color: #657176; background: white; }
+    .save-button { border: 1px solid var(--green); color: white; background: var(--green); }
+    .save-button:hover { background: var(--green-dark); }
+    @media (max-width: 700px) {
+      .topbar { height: 64px; padding: 0 20px; }
+      main { width: min(100% - 28px, 1080px); margin-top: 23px; }
+      .welcome { min-height: 205px; align-items: flex-start; flex-direction: column; gap: 22px; padding: 27px 25px; border-radius: 20px; }
+      .welcome-action { align-self: flex-start; }
+      .stats { gap: 8px; margin: 14px 0 28px; }
+      .stat { min-height: 82px; gap: 9px; padding: 12px 10px; border-radius: 13px; }
+      .stat-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+      .stat-value { font-size: 19px; }
+      .stat-label { font-size: 10px; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .search-wrap { max-width: none; }
+      .filters { align-self: flex-start; }
+    }
+    @media (max-width: 440px) {
+      .top-note { font-size: 11px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:last-child { display: none; }
+      .task-card { gap: 10px; padding: 15px 13px; }
+      .task-actions { gap: 1px; margin-left: 1px; }
+      .icon-button { width: 30px; height: 30px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19.5 6.8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>taskflow</span>
+    </div>
+    <span class="top-note" id="today-label"></span>
+  </header>
+
+  <main>
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-copy">
+        <p class="eyebrow">A little clarity goes a long way</p>
+        <h1 id="welcome-title">Make room for<br>great work.</h1>
+        <p>Your tasks, thoughtfully organized in one place.</p>
+      </div>
+      <button class="primary-button welcome-action" id="add-task-button" type="button"><span class="plus" aria-hidden="true">+</span> Add a task</button>
+    </section>
+
+    <section class="stats" aria-label="Task summary">
+      <article class="stat"><span class="stat-icon" aria-hidden="true">◷</span><span><strong class="stat-value" id="stat-total">—</strong><span class="stat-label">Tasks shown</span></span></article>
+      <article class="stat"><span class="stat-icon" aria-hidden="true">↗</span><span><strong class="stat-value" id="stat-open">—</strong><span class="stat-label">Still in progress</span></span></article>
+      <article class="stat"><span class="stat-icon" aria-hidden="true">✓</span><span><strong class="stat-value" id="stat-done">—</strong><span class="stat-label">Completed</span></span></article>
+    </section>
+
+    <section aria-labelledby="tasks-heading">
+      <div class="section-heading">
+        <div><h2 id="tasks-heading">Your tasks</h2><p class="section-subtitle">Keep the next step in sight.</p></div>
+        <span class="task-count" id="result-count"></span>
+      </div>
+      <div class="notice" id="notice" role="alert"></div>
+      <div class="toolbar">
+        <label class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="search-input" class="search-input" type="search" placeholder="Search titles and descriptions…" autocomplete="off" aria-label="Search tasks">
+        </label>
+        <div class="filters" role="group" aria-label="Filter tasks by status">
+          <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-button" type="button" data-filter="open" aria-pressed="false">Open</button>
+          <button class="filter-button" type="button" data-filter="done" aria-pressed="false">Done</button>
+        </div>
+      </div>
+      <div class="task-list" id="task-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form class="dialog-content" id="task-form">
+      <div class="dialog-head">
+        <div><h2 id="dialog-title">Add a task</h2><p id="dialog-subtitle">Give your next step a clear name.</p></div>
+        <button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="field"><label for="task-title">Title</label><input id="task-title" name="title" required minlength="3" maxlength="80" placeholder="What needs doing?"></div>
+      <div class="field"><label for="task-description">Description <span style="font-weight:400;color:#929b9f">· optional</span></label><textarea id="task-description" name="description" maxlength="200" placeholder="Add a few helpful details…"></textarea></div>
+      <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+      <p class="form-error" id="form-error" aria-live="polite"></p>
+      <div class="dialog-actions"><button class="secondary-button" id="cancel-dialog" type="button">Cancel</button><button class="save-button" id="save-task" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    const list = document.querySelector("#task-list");
+    const searchInput = document.querySelector("#search-input");
+    const dialog = document.querySelector("#task-dialog");
+    const form = document.querySelector("#task-form");
+    const notice = document.querySelector("#notice");
+    let activeFilter = "all";
+    let editingTaskId = null;
+    let searchTimer;
+
+    document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+
+    function setNotice(message = "") {
+      notice.textContent = message;
+      notice.classList.toggle("show", Boolean(message));
+    }
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      });
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try { detail = (await response.json()).detail || detail; } catch {}
+        throw new Error(typeof detail === "string" ? detail : "Please check the task details and try again.");
+      }
+      return response.json();
+    }
+
+    function makeButton(label, className, icon, action, taskId) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.dataset.action = action;
+      button.dataset.id = taskId;
+      button.innerHTML = icon;
+      return button;
+    }
+
+    function renderTask(task) {
+      const card = document.createElement("article");
+      card.className = `task-card${task.status === "done" ? " is-done" : ""}`;
+
+      const check = document.createElement("button");
+      check.type = "button";
+      check.className = "check-button";
+      check.disabled = task.status === "done";
+      check.dataset.action = "complete";
+      check.dataset.id = task.id;
+      check.setAttribute("aria-label", task.status === "done" ? "Task completed" : `Complete ${task.title}`);
+      if (task.status === "done") check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      const body = document.createElement("div");
+      body.className = "task-main";
+      const titleRow = document.createElement("div");
+      titleRow.className = "task-title-row";
+      const title = document.createElement("h3");
+      title.className = "task-title";
+      title.textContent = task.title;
+      const priority = document.createElement("span");
+      priority.className = `priority priority-${task.priority}`;
+      priority.textContent = task.priority;
+      titleRow.append(title, priority);
+
+      body.append(titleRow);
+      if (task.description) {
+        const description = document.createElement("p");
+        description.className = "task-description";
+        description.textContent = task.description;
+        body.append(description);
+      }
+      const meta = document.createElement("div");
+      meta.className = "task-meta";
+      const created = new Date(task.created_at);
+      meta.textContent = Number.isNaN(created.valueOf()) ? `Task ${task.id}` : `Added ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(created)}`;
+      body.append(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+      actions.append(makeButton("Edit task", "icon-button", '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', "edit", task.id));
+      if (task.status !== "done") actions.append(makeButton("Mark task complete", "icon-button", '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', "complete", task.id));
+      card.append(check, body, actions);
+      return card;
+    }
+
+    function renderEmpty() {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      const art = document.createElement("div");
+      art.className = "empty-art";
+      art.textContent = searchInput.value.trim() ? "⌕" : "✳";
+      const heading = document.createElement("h3");
+      heading.textContent = searchInput.value.trim() ? "No matches this time" : activeFilter === "done" ? "Nothing completed yet" : "A clean slate";
+      const text = document.createElement("p");
+      text.textContent = searchInput.value.trim() ? "Try another phrase or clear your search." : activeFilter === "open" ? "You’re all caught up on open tasks." : "Add a task and give your day some direction.";
+      empty.append(art, heading, text);
+      return empty;
+    }
+
+    async function loadTasks() {
+      setNotice();
+      const params = new URLSearchParams();
+      if (activeFilter !== "all") params.set("status", activeFilter);
+      const query = searchInput.value.trim();
+      if (query) params.set("q", query);
+      list.setAttribute("aria-busy", "true");
+      try {
+        const tasks = await request(`/tasks${params.size ? `?${params}` : ""}`);
+        list.replaceChildren(...(tasks.length ? tasks.map(renderTask) : [renderEmpty()]));
+        document.querySelector("#stat-total").textContent = tasks.length;
+        document.querySelector("#stat-open").textContent = tasks.filter(task => task.status === "open").length;
+        document.querySelector("#stat-done").textContent = tasks.filter(task => task.status === "done").length;
+        document.querySelector("#result-count").textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}${query ? " found" : ""}`;
+      } catch (error) {
+        list.replaceChildren();
+        setNotice(`Couldn’t load tasks. ${error.message}`);
+      } finally {
+        list.removeAttribute("aria-busy");
+      }
+    }
+
+    function openDialog(task = null) {
+      editingTaskId = task?.id ?? null;
+      form.reset();
+      document.querySelector("#dialog-title").textContent = task ? "Edit task" : "Add a task";
+      document.querySelector("#dialog-subtitle").textContent = task ? "Make a quick update to this task." : "Give your next step a clear name.";
+      document.querySelector("#save-task").textContent = task ? "Save changes" : "Save task";
+      document.querySelector("#task-title").value = task?.title ?? "";
+      document.querySelector("#task-description").value = task?.description ?? "";
+      document.querySelector("#task-priority").value = task?.priority ?? "medium";
+      document.querySelector("#form-error").textContent = "";
+      dialog.showModal();
+      document.querySelector("#task-title").focus();
+    }
+
+    document.querySelector("#add-task-button").addEventListener("click", () => openDialog());
+    document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
+    document.querySelector("#cancel-dialog").addEventListener("click", () => dialog.close());
+
+    document.querySelectorAll(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll(".filter-button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        loadTasks();
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadTasks, 220);
+    });
+
+    list.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || button.disabled) return;
+      const taskId = button.dataset.id;
+      try {
+        if (button.dataset.action === "edit") {
+          const task = await request(`/tasks/${taskId}`);
+          openDialog(task);
+        } else if (button.dataset.action === "complete") {
+          await request(`/tasks/${taskId}/complete`, { method: "POST" });
+          await loadTasks();
+        }
+      } catch (error) {
+        setNotice(`Couldn’t update the task. ${error.message}`);
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const saveButton = document.querySelector("#save-task");
+      saveButton.disabled = true;
+      document.querySelector("#form-error").textContent = "";
+      const payload = {
+        title: document.querySelector("#task-title").value.trim(),
+        description: document.querySelector("#task-description").value.trim(),
+        priority: document.querySelector("#task-priority").value,
+      };
+      try {
+        await request(editingTaskId ? `/tasks/${editingTaskId}` : "/tasks", {
+          method: editingTaskId ? "PUT" : "POST",
+          body: JSON.stringify(payload),
+        });
+        dialog.close();
+        await loadTasks();
+      } catch (error) {
+        document.querySelector("#form-error").textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>

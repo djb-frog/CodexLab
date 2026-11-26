@@ -1,9 +1,12 @@
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Query
+from pathlib import Path
 
-from .schemas import Task, TaskCreate, TaskStatus
-from .service import complete_task, create_task, get_task, list_tasks
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+
+from .schemas import Task, TaskCreate, TaskStatus, TaskUpdate
+from .service import complete_task, create_task, get_task, list_tasks, update_task
 
 
 app = FastAPI(
@@ -11,6 +14,11 @@ app = FastAPI(
     description="A small task manager API used for Codex App lab exercises.",
     version="0.1.0",
 )
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/health")
@@ -46,6 +54,14 @@ def add_task(payload: TaskCreate) -> Task:
 @app.post("/tasks/{task_id}/complete", response_model=Task)
 def complete_existing_task(task_id: int) -> Task:
     task = complete_task(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return task
+
+
+@app.put("/tasks/{task_id}", response_model=Task)
+def edit_task(task_id: int, payload: TaskUpdate) -> Task:
+    task = update_task(task_id, payload)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
